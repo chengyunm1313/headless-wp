@@ -1,26 +1,286 @@
-@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
+
+/* ============================================
+   設計系統變數 - Swiss Modernism 2.0
+   ============================================ */
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+	/* 色彩系統 */
+	--color-primary: #2563eb;
+	--color-primary-hover: #1d4ed8;
+	--color-secondary: #3b82f6;
+	--color-cta: #f97316;
+	--color-cta-hover: #ea580c;
+
+	/* 背景與文字 */
+	--background: #f8fafc;
+	--background-card: #ffffff;
+	--foreground: #1e293b;
+	--foreground-muted: #64748b;
+	--border: #e2e8f0;
+
+	/* 字型 */
+	--font-heading: 'Poppins', sans-serif;
+	--font-body: 'Open Sans', sans-serif;
+
+	/* 間距 */
+	--spacing-xs: 0.25rem;
+	--spacing-sm: 0.5rem;
+	--spacing-md: 1rem;
+	--spacing-lg: 1.5rem;
+	--spacing-xl: 2rem;
+	--spacing-2xl: 3rem;
+	--spacing-3xl: 4rem;
+
+	/* 圓角 */
+	--radius-sm: 0.5rem;
+	--radius-md: 0.75rem;
+	--radius-lg: 1rem;
+	--radius-full: 9999px;
+
+	/* 陰影 */
+	--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+	--shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+	--shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+	--shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+
+	/* 動畫 */
+	--transition-fast: 150ms ease;
+	--transition-normal: 200ms ease;
+	--transition-slow: 300ms ease;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
+/* 深色模式 */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+	:root {
+		--background: #0f172a;
+		--background-card: #1e293b;
+		--foreground: #f1f5f9;
+		--foreground-muted: #94a3b8;
+		--border: #334155;
+	}
+}
+
+/* Tailwind 主題整合 */
+@theme inline {
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-primary: var(--color-primary);
+	--color-secondary: var(--color-secondary);
+	--color-cta: var(--color-cta);
+	--font-sans: var(--font-body);
+	--font-heading: var(--font-heading);
+}
+
+/* ============================================
+   基礎樣式
+   ============================================ */
+
+* {
+	box-sizing: border-box;
+}
+
+html {
+	scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+	background: var(--background);
+	color: var(--foreground);
+	font-family: var(--font-body);
+	line-height: 1.6;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+/* 標題樣式 */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	font-family: var(--font-heading);
+	font-weight: 600;
+	line-height: 1.2;
+	color: var(--foreground);
+}
+
+h1 {
+	font-size: 2.5rem;
+}
+h2 {
+	font-size: 2rem;
+}
+h3 {
+	font-size: 1.5rem;
+}
+h4 {
+	font-size: 1.25rem;
+}
+
+@media (min-width: 768px) {
+	h1 {
+		font-size: 3.5rem;
+	}
+	h2 {
+		font-size: 2.5rem;
+	}
+	h3 {
+		font-size: 1.75rem;
+	}
+}
+
+/* 連結樣式 */
+a {
+	color: var(--color-primary);
+	text-decoration: none;
+	transition: color var(--transition-fast);
+}
+
+a:hover {
+	color: var(--color-primary-hover);
+}
+
+/* ============================================
+   共用元件樣式
+   ============================================ */
+
+/* 容器 */
+.container {
+	width: 100%;
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 0 var(--spacing-md);
+}
+
+@media (min-width: 768px) {
+	.container {
+		padding: 0 var(--spacing-xl);
+	}
+}
+
+/* 按鈕 */
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--spacing-sm);
+	padding: var(--spacing-sm) var(--spacing-lg);
+	font-family: var(--font-heading);
+	font-weight: 500;
+	font-size: 0.875rem;
+	border-radius: var(--radius-sm);
+	cursor: pointer;
+	transition: all var(--transition-normal);
+	border: none;
+	text-decoration: none;
+}
+
+.btn-primary {
+	background: var(--color-primary);
+	color: white;
+}
+
+.btn-primary:hover {
+	background: var(--color-primary-hover);
+	transform: translateY(-1px);
+	box-shadow: var(--shadow-md);
+}
+
+.btn-cta {
+	background: var(--color-cta);
+	color: white;
+}
+
+.btn-cta:hover {
+	background: var(--color-cta-hover);
+	transform: translateY(-1px);
+	box-shadow: var(--shadow-md);
+}
+
+.btn-ghost {
+	background: transparent;
+	color: var(--foreground);
+	border: 1px solid var(--border);
+}
+
+.btn-ghost:hover {
+	background: var(--background-card);
+	border-color: var(--color-primary);
+}
+
+/* 卡片 */
+.card {
+	background: var(--background-card);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-lg);
+	overflow: hidden;
+	transition: all var(--transition-normal);
+}
+
+.card:hover {
+	transform: translateY(-4px);
+	box-shadow: var(--shadow-hover);
+}
+
+/* Section 間距 */
+.section {
+	padding: var(--spacing-3xl) 0;
+}
+
+.section-title {
+	text-align: center;
+	margin-bottom: var(--spacing-2xl);
+}
+
+.section-title h2 {
+	margin-bottom: var(--spacing-sm);
+}
+
+.section-title p {
+	color: var(--foreground-muted);
+	max-width: 600px;
+	margin: 0 auto;
+}
+
+/* Grid 佈局 */
+.grid-cols-2 {
+	display: grid;
+	grid-template-columns: repeat(1, 1fr);
+	gap: var(--spacing-lg);
+}
+
+.grid-cols-3 {
+	display: grid;
+	grid-template-columns: repeat(1, 1fr);
+	gap: var(--spacing-lg);
+}
+
+.grid-cols-4 {
+	display: grid;
+	grid-template-columns: repeat(1, 1fr);
+	gap: var(--spacing-lg);
+}
+
+@media (min-width: 640px) {
+	.grid-cols-2 {
+		grid-template-columns: repeat(2, 1fr);
+	}
+	.grid-cols-3 {
+		grid-template-columns: repeat(2, 1fr);
+	}
+	.grid-cols-4 {
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+
+@media (min-width: 1024px) {
+	.grid-cols-3 {
+		grid-template-columns: repeat(3, 1fr);
+	}
+	.grid-cols-4 {
+		grid-template-columns: repeat(4, 1fr);
+	}
 }
