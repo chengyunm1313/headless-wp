@@ -21,6 +21,10 @@ type ProductDetail = {
 	productCategories: {
 		nodes: Array<{ name: string; slug: string }>;
 	};
+	productInfo: {
+		shortDescription: string | null;
+		specsText: string | null;
+	} | null;
 };
 
 type ProductBySlugQuery = {
@@ -73,8 +77,9 @@ export default async function ProductPage({ params }: Props) {
 	const product = await getProduct(decodedSlug);
 	if (!product) return notFound();
 
-	// 從 excerpt 取得產品簡介
-	const shortDescription = product.excerpt?.replace(/<[^>]+>/g, '') ?? '';
+	// 從 ACF 欄位或 excerpt 取得產品簡介
+	const shortDescription =
+		product.productInfo?.shortDescription || product.excerpt?.replace(/<[^>]+>/g, '') || '';
 
 	return (
 		<main style={{ padding: 'var(--spacing-2xl) 0 var(--spacing-3xl)' }}>
@@ -215,6 +220,28 @@ export default async function ProductPage({ params }: Props) {
 						</div>
 					</div>
 				</div>
+
+				{/* 產品規格 */}
+				{product.productInfo?.specsText && (
+					<section
+						style={{
+							maxWidth: 800,
+							paddingTop: 'var(--spacing-2xl)',
+							borderTop: '1px solid var(--border)',
+						}}
+					>
+						<h2 style={{ margin: '0 0 var(--spacing-lg) 0' }}>產品規格</h2>
+						<div
+							style={{
+								lineHeight: 1.8,
+								color: 'var(--foreground)',
+								whiteSpace: 'pre-wrap',
+							}}
+						>
+							{product.productInfo.specsText}
+						</div>
+					</section>
+				)}
 
 				{/* 詳細說明 */}
 				{product.content && (

@@ -48,6 +48,10 @@ export const PRODUCT_BY_SLUG_QUERY = /* GraphQL */ `
 						slug
 					}
 				}
+				productInfo {
+					shortDescription
+					specsText
+				}
 			}
 		}
 	}

@@ -36,8 +36,10 @@ export type ProductListItem = {
 // 產品（詳情用）
 export type ProductDetail = ProductListItem & {
 	content: string;
-	shortDescription: ProductAcf['shortDescription'];
-	specsText: ProductAcf['specsText'];
+	productInfo: {
+		shortDescription: string | null;
+		specsText: string | null;
+	} | null;
 };
 
 // GraphQL 查詢結果型別
