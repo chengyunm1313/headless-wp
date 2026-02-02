@@ -65,6 +65,8 @@ export const PRODUCT_CATEGORIES_QUERY = /* GraphQL */ `
 			nodes {
 				name
 				slug
+				count
+				description
 			}
 		}
 	}
@@ -72,21 +74,18 @@ export const PRODUCT_CATEGORIES_QUERY = /* GraphQL */ `
 
 // 依分類查詢產品
 export const PRODUCTS_BY_CATEGORY_QUERY = /* GraphQL */ `
-	query ProductsByCategory($categorySlug: String!, $first: Int = 20) {
-		products(
-			first: $first
-			where: {
-				taxQuery: { taxArray: [{ taxonomy: PRODUCTCATEGORY, field: SLUG, terms: [$categorySlug] }] }
-			}
-		) {
-			nodes {
-				title
-				slug
-				excerpt
-				featuredImage {
-					node {
-						sourceUrl
-						altText
+	query ProductsByCategory($categorySlug: ID!, $first: Int = 20) {
+		productCategory(id: $categorySlug, idType: SLUG) {
+			products(first: $first) {
+				nodes {
+					title
+					slug
+					excerpt
+					featuredImage {
+						node {
+							sourceUrl
+							altText
+						}
 					}
 				}
 			}
