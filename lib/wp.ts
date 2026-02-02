@@ -2,6 +2,8 @@ type GraphQLError = { message: string; [key: string]: any };
 type GraphQLResponse<T> = { data?: T; errors?: GraphQLError[] };
 
 export async function wpFetch<T>(query: string, variables?: Record<string, any>) {
+	console.log('GraphQL variables =', variables);
+
 	const endpoint = process.env.WORDPRESS_API_URL;
 	if (!endpoint) throw new Error('Missing WORDPRESS_API_URL');
 
