@@ -24,6 +24,7 @@ type ProductDetail = {
 	productInfo: {
 		shortDescription: string | null;
 		specsText: string | null;
+		catalogurl: string | null;
 	} | null;
 };
 
@@ -214,9 +215,20 @@ export default async function ProductPage({ params }: Props) {
 							<Link href='/contact' className='btn btn-cta'>
 								立即詢價
 							</Link>
-							<Link href='/contact' className='btn btn-ghost'>
-								索取型錄
-							</Link>
+							{product.productInfo?.catalogurl ? (
+								<a
+									href={product.productInfo.catalogurl}
+									target='_blank'
+									rel='noopener noreferrer'
+									className='btn btn-ghost'
+								>
+									索取型錄
+								</a>
+							) : (
+								<Link href='/contact' className='btn btn-ghost'>
+									索取型錄
+								</Link>
+							)}
 						</div>
 					</div>
 				</div>

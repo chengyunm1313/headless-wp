@@ -51,6 +51,7 @@ export const PRODUCT_BY_SLUG_QUERY = /* GraphQL */ `
 				productInfo {
 					shortDescription
 					specsText
+					catalogurl
 				}
 			}
 		}

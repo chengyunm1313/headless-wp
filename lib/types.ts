@@ -39,6 +39,7 @@ export type ProductDetail = ProductListItem & {
 	productInfo: {
 		shortDescription: string | null;
 		specsText: string | null;
+		catalogurl: string | null;
 	} | null;
 };
 
