@@ -1,44 +1,10 @@
 import Link from 'next/link';
 import ProductCard from '@/components/ProductCard';
 import { wpFetch } from '@/lib/wp';
+import { PRODUCTS_LIST_QUERY } from '@/lib/queries/products';
+import type { ProductsListQuery } from '@/lib/types';
 
-// GraphQL 型別定義
-type PostsQuery = {
-	posts: {
-		nodes: Array<{
-			title: string;
-			slug: string;
-			excerpt: string;
-			featuredImage: null | {
-				node: {
-					sourceUrl: string;
-					altText: string | null;
-				};
-			};
-		}>;
-	};
-};
-
-// 查詢文章（暫代產品資料）
-const query = /* GraphQL */ `
-	query PostsList {
-		posts(first: 6) {
-			nodes {
-				title
-				slug
-				excerpt
-				featuredImage {
-					node {
-						sourceUrl
-						altText
-					}
-				}
-			}
-		}
-	}
-`;
-
-// Mock 產品分類資料
+// Mock 產品分類資料（之後可從 GraphQL 取得）
 const categories = [
 	{
 		name: '電子產品',
@@ -67,7 +33,8 @@ const categories = [
 ];
 
 export default async function Home() {
-	const data = await wpFetch<PostsQuery>(query);
+	// 使用 Product CPT 查詢
+	const data = await wpFetch<ProductsListQuery>(PRODUCTS_LIST_QUERY, { first: 6 });
 
 	return (
 		<main>
@@ -187,14 +154,14 @@ export default async function Home() {
 					</div>
 
 					<div className='grid-cols-3'>
-						{data.posts.nodes.map((post) => (
+						{data.products.nodes.map((product) => (
 							<ProductCard
-								key={post.slug}
-								title={post.title}
-								slug={post.slug}
-								description={post.excerpt?.replace(/<[^>]+>/g, '').slice(0, 80)}
-								imageUrl={post.featuredImage?.node?.sourceUrl}
-								imageAlt={post.featuredImage?.node?.altText ?? undefined}
+								key={product.slug}
+								title={product.title}
+								slug={product.slug}
+								description={product.excerpt?.replace(/<[^>]+>/g, '').slice(0, 80)}
+								imageUrl={product.featuredImage?.node?.sourceUrl}
+								imageAlt={product.featuredImage?.node?.altText ?? undefined}
 							/>
 						))}
 					</div>
