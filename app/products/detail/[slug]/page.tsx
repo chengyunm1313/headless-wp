@@ -4,41 +4,34 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { wpFetch } from '@/lib/wp';
+import { PRODUCT_BY_SLUG_QUERY } from '@/lib/queries/products';
 
-// GraphQL 型別定義
-type PostBySlugQuery = {
-	post: null | {
-		title: string;
-		content: string;
-		excerpt: string;
-		featuredImage: null | {
-			node: {
-				sourceUrl: string;
-				altText: string | null;
-			};
+// 型別定義
+type ProductDetail = {
+	title: string;
+	slug: string;
+	content: string;
+	excerpt: string | null;
+	featuredImage: {
+		node: {
+			sourceUrl: string;
+			altText: string | null;
 		};
+	} | null;
+	productCategories: {
+		nodes: Array<{ name: string; slug: string }>;
 	};
 };
 
-const query = /* GraphQL */ `
-	query PostBySlug($slug: ID!) {
-		post(id: $slug, idType: SLUG) {
-			title
-			content
-			excerpt
-			featuredImage {
-				node {
-					sourceUrl
-					altText
-				}
-			}
-		}
-	}
-`;
+type ProductBySlugQuery = {
+	products: {
+		nodes: ProductDetail[];
+	};
+};
 
-const getPost = cache(async (slug: string) => {
-	const data = await wpFetch<PostBySlugQuery>(query, { slug });
-	return data.post;
+const getProduct = cache(async (slug: string) => {
+	const data = await wpFetch<ProductBySlugQuery>(PRODUCT_BY_SLUG_QUERY, { slug });
+	return data.products.nodes[0] ?? null;
 });
 
 type Props = {
@@ -50,37 +43,38 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 	if (!slug) return {};
 
-	const post = await getPost(slug);
-	if (!post) return {};
+	// 解碼 URL 編碼的 slug（例如 %E6%B8%AC%E8%A9%A6%E7%94%A2%E5%93%81-a -> 測試產品-a）
+	const decodedSlug = decodeURIComponent(slug);
+	const product = await getProduct(decodedSlug);
+	if (!product) return {};
+
+	const description = product.excerpt?.replace(/<[^>]+>/g, '').slice(0, 160) ?? '';
 
 	return {
-		title: `${post.title} | TechCorp 產品`,
-		description: post.excerpt?.replace(/<[^>]+>/g, '').slice(0, 160),
+		title: `${product.title} | TechCorp 產品`,
+		description,
 		openGraph: {
-			title: post.title,
-			description: post.excerpt?.replace(/<[^>]+>/g, '').slice(0, 160),
-			images: post.featuredImage?.node?.sourceUrl
-				? [{ url: post.featuredImage.node.sourceUrl }]
+			title: product.title,
+			description,
+			images: product.featuredImage?.node?.sourceUrl
+				? [{ url: product.featuredImage.node.sourceUrl }]
 				: undefined,
 		},
 	};
 }
-
-// Mock 規格資料
-const mockSpecs = [
-	{ label: '尺寸', value: '350 x 240 x 18 mm' },
-	{ label: '重量', value: '1.8 kg' },
-	{ label: '材質', value: '鋁合金機身' },
-	{ label: '保固', value: '2 年原廠保固' },
-];
 
 export default async function ProductPage({ params }: Props) {
 	const { slug } = await params;
 
 	if (!slug) return notFound();
 
-	const post = await getPost(slug);
-	if (!post) return notFound();
+	// 解碼 URL 編碼的 slug
+	const decodedSlug = decodeURIComponent(slug);
+	const product = await getProduct(decodedSlug);
+	if (!product) return notFound();
+
+	// 從 excerpt 取得產品簡介
+	const shortDescription = product.excerpt?.replace(/<[^>]+>/g, '') ?? '';
 
 	return (
 		<main style={{ padding: 'var(--spacing-2xl) 0 var(--spacing-3xl)' }}>
@@ -102,7 +96,7 @@ export default async function ProductPage({ params }: Props) {
 						產品型錄
 					</Link>
 					<span style={{ color: 'var(--foreground-muted)' }}>/</span>
-					<span style={{ color: 'var(--foreground-muted)' }}>{post.title}</span>
+					<span style={{ color: 'var(--foreground-muted)' }}>{product.title}</span>
 				</nav>
 
 				{/* 產品主要區塊 */}
@@ -125,10 +119,10 @@ export default async function ProductPage({ params }: Props) {
 							border: '1px solid var(--border)',
 						}}
 					>
-						{post.featuredImage?.node?.sourceUrl ? (
+						{product.featuredImage?.node?.sourceUrl ? (
 							<Image
-								src={post.featuredImage.node.sourceUrl}
-								alt={post.featuredImage.node.altText ?? post.title}
+								src={product.featuredImage.node.sourceUrl}
+								alt={product.featuredImage.node.altText ?? product.title}
 								fill
 								sizes='(max-width: 1024px) 100vw, 50vw'
 								style={{ objectFit: 'cover' }}
@@ -164,10 +158,10 @@ export default async function ProductPage({ params }: Props) {
 
 					{/* 產品資訊 */}
 					<div>
-						<h1 style={{ margin: '0 0 var(--spacing-lg) 0' }}>{post.title}</h1>
+						<h1 style={{ margin: '0 0 var(--spacing-lg) 0' }}>{product.title}</h1>
 
-						{/* 簡介 */}
-						{post.excerpt && (
+						{/* 產品簡介（使用 excerpt） */}
+						{shortDescription && (
 							<p
 								style={{
 									fontSize: '1.125rem',
@@ -175,45 +169,40 @@ export default async function ProductPage({ params }: Props) {
 									margin: '0 0 var(--spacing-xl) 0',
 									lineHeight: 1.7,
 								}}
-								dangerouslySetInnerHTML={{
-									__html: post.excerpt.replace(/<[^>]+>/g, ''),
-								}}
-							/>
+							>
+								{shortDescription}
+							</p>
 						)}
 
-						{/* 規格表 */}
-						<div
-							style={{
-								background: 'var(--background-card)',
-								border: '1px solid var(--border)',
-								borderRadius: 'var(--radius-md)',
-								padding: 'var(--spacing-lg)',
-								marginBottom: 'var(--spacing-xl)',
-							}}
-						>
-							<h3 style={{ fontSize: '1rem', margin: '0 0 var(--spacing-md) 0' }}>產品規格</h3>
-							<dl style={{ margin: 0 }}>
-								{mockSpecs.map((spec, index) => (
-									<div
-										key={spec.label}
+						{/* 分類標籤 */}
+						{product.productCategories.nodes.length > 0 && (
+							<div
+								style={{
+									display: 'flex',
+									gap: 'var(--spacing-sm)',
+									flexWrap: 'wrap',
+									marginBottom: 'var(--spacing-xl)',
+								}}
+							>
+								{product.productCategories.nodes.map((cat) => (
+									<Link
+										key={cat.slug}
+										href={`/products/category/${cat.slug}`}
 										style={{
-											display: 'flex',
-											justifyContent: 'space-between',
-											padding: 'var(--spacing-sm) 0',
-											borderBottom:
-												index < mockSpecs.length - 1 ? '1px solid var(--border)' : 'none',
+											fontSize: '0.75rem',
+											padding: '4px 12px',
+											background: 'var(--color-primary-light)',
+											color: 'var(--color-primary)',
+											borderRadius: '999px',
+											textDecoration: 'none',
+											fontWeight: 500,
 										}}
 									>
-										<dt style={{ color: 'var(--foreground-muted)', fontSize: '0.875rem' }}>
-											{spec.label}
-										</dt>
-										<dd style={{ margin: 0, fontWeight: 500, fontSize: '0.875rem' }}>
-											{spec.value}
-										</dd>
-									</div>
+										{cat.name}
+									</Link>
 								))}
-							</dl>
-						</div>
+							</div>
+						)}
 
 						{/* CTA 按鈕 */}
 						<div style={{ display: 'flex', gap: 'var(--spacing-md)', flexWrap: 'wrap' }}>
@@ -228,19 +217,21 @@ export default async function ProductPage({ params }: Props) {
 				</div>
 
 				{/* 詳細說明 */}
-				<section
-					style={{
-						maxWidth: 800,
-						paddingTop: 'var(--spacing-2xl)',
-						borderTop: '1px solid var(--border)',
-					}}
-				>
-					<h2 style={{ margin: '0 0 var(--spacing-lg) 0' }}>產品說明</h2>
-					<article
-						style={{ lineHeight: 1.8, color: 'var(--foreground)' }}
-						dangerouslySetInnerHTML={{ __html: post.content }}
-					/>
-				</section>
+				{product.content && (
+					<section
+						style={{
+							maxWidth: 800,
+							paddingTop: 'var(--spacing-2xl)',
+							borderTop: '1px solid var(--border)',
+						}}
+					>
+						<h2 style={{ margin: '0 0 var(--spacing-lg) 0' }}>產品說明</h2>
+						<article
+							style={{ lineHeight: 1.8, color: 'var(--foreground)' }}
+							dangerouslySetInnerHTML={{ __html: product.content }}
+						/>
+					</section>
+				)}
 
 				{/* 返回連結 */}
 				<div style={{ marginTop: 'var(--spacing-3xl)' }}>
